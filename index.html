@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Jayce's Snack Store Mega Munch!</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
+
+    <!-- Dynamic Screen Overlays (Turbo Speedlines / Danger Pulse) -->
+    <div id="danger-vignette" class="danger-vignette"></div>
+    <div id="turbo-vignette" class="turbo-vignette"></div>
 
     <!-- Top HUD -->
     <div id="hud" class="hidden">
@@ -20,7 +24,7 @@
         <div class="player-stats">
           <div class="player-name-row">
             <span class="player-name">JAYCE</span>
-            <span id="size-tier-badge" class="tier-badge">Level 1: Snack Hunter</span>
+            <span id="size-tier-badge" class="tier-badge">Level 1: Treat Taster</span>
           </div>
           <div class="progress-bar-outer">
             <div id="growth-bar-fill" class="progress-bar-fill"></div>
@@ -30,6 +34,10 @@
       </div>
 
       <div class="hud-center">
+        <div id="map-badge-box" class="timer-box map-box">
+          <span id="map-stage-label" class="timer-label">MAP 1 OF 4</span>
+          <span id="map-name-value" class="map-value">Sunny Snack Town</span>
+        </div>
         <div id="lives-box" class="timer-box">
           <span class="timer-label">LIVES</span>
           <span id="lives-value" class="timer-value">❤️❤️❤️</span>
@@ -56,9 +64,21 @@
       </div>
     </div>
 
+    <!-- Live Radar Mini-Map (Bottom Right) -->
+    <div id="minimap-wrap" class="minimap-wrap hidden">
+      <div class="minimap-header">🗺️ RADAR</div>
+      <canvas id="minimap-canvas" width="144" height="144"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot dot-blue"></i>Jayce</span>
+        <span><i class="dot dot-red"></i>Danger</span>
+        <span><i class="dot dot-green"></i>Prey</span>
+        <span><i class="dot dot-gold"></i>Boss</span>
+      </div>
+    </div>
+
     <!-- Bottom "What Can Jayce Eat Now?" Guide Bar -->
     <div id="edible-guide" class="edible-guide hidden">
-      <span class="guide-label">CAN MUNCH NOW:</span>
+      <span class="guide-label">CAN MUNCH:</span>
       <div id="edible-icons" class="edible-icons"></div>
     </div>
 
@@ -91,11 +111,19 @@
           </div>
           <div class="hero-titles">
             <h1 class="game-title">JAYCE'S<span>MEGA MUNCH!</span></h1>
-            <p class="game-subtitle">Walk to the Snack Store &amp; gobble up Cookies, Peanut Butter Cups, Sausages, Green Eggs, Dinosaurs &amp; the Whole Town!</p>
+            <p class="game-subtitle">Conquer 4 huge worlds! Outsmart hungry dinosaurs, grab Turbo Treats, and gobble up each world's Giant Boss Landmark to unlock the next challenge!</p>
           </div>
         </div>
 
         <div class="config-grid">
+          <!-- 4-Stage World Map Progression Selector -->
+          <div class="config-section">
+            <h3>🗺️ Adventure Maps (Beat Each Map to Unlock the Next!)</h3>
+            <div class="map-grid" id="map-choices">
+              <!-- Populated dynamically by game.js with unlock/cleared badges -->
+            </div>
+          </div>
+
           <div class="config-section">
             <h3>👕 Pick Jayce's Outfit</h3>
             <div class="choice-row" id="outfit-choices">
@@ -121,34 +149,35 @@
             <h3>🎮 Pick Game Mode</h3>
             <div class="choice-row" id="mode-choices">
               <button class="choice-btn active" data-mode="snackwalk">
-                <span class="choice-emoji">🏪</span>
-                <span class="choice-name">Snack Store Walk</span>
-                <span class="choice-desc">No Timer! Eat the whole town at your own pace</span>
+                <span class="choice-emoji">🗺️</span>
+                <span class="choice-name">Adventure Quest</span>
+                <span class="choice-desc">Beat the Boss Landmark to unlock the next map!</span>
               </button>
               <button class="choice-btn" data-mode="rush">
                 <span class="choice-emoji">⏱️</span>
-                <span class="choice-name">2-Min Hole.io Rush</span>
-                <span class="choice-desc">Race friendly dinos for the #1 Munch Trophy!</span>
+                <span class="choice-name">3-Min Hole.io Rush</span>
+                <span class="choice-desc">Beat the clock &amp; top the Dino Leaderboard!</span>
               </button>
               <button class="choice-btn" data-mode="dinofrenzy">
-                <span class="choice-emoji">🦕</span>
-                <span class="choice-name">Dino &amp; Treat Frenzy</span>
-                <span class="choice-desc">2x Speed Growth + Giant Dinosaurs &amp; Treats!</span>
+                <span class="choice-emoji">🔥</span>
+                <span class="choice-name">Apex Dino Chaos</span>
+                <span class="choice-desc">Extra Giant Dinos, Faster Action &amp; Bigger Rewards!</span>
               </button>
             </div>
           </div>
         </div>
 
         <div class="favorite-snacks-preview">
-          <span>🍪 Chocolate Chip Cookies</span>
-          <span>🥜 Peanut Butter Cups</span>
-          <span>🌭 Sausage Links</span>
+          <span>🍪 Choc Chip Cookies</span>
+          <span>🥜 PB Cups</span>
+          <span>🌭 Sausages</span>
           <span>🍳 Green Eggs</span>
-          <span>🦖 Dinosaurs</span>
-          <span>🏪 The Snack Store</span>
+          <span>⚡ Turbo Treats</span>
+          <span>🦖 Smart Rival Dinos</span>
+          <span>🗺️ 4 Huge Worlds</span>
         </div>
 
-        <button id="btn-play" class="play-btn">🚀 START MUNCHING!</button>
+        <button id="btn-play" class="play-btn">🚀 START ADVENTURE!</button>
         <p class="controls-hint">📱 Drag anywhere on screen, move mouse, or use Arrow Keys / WASD to steer Jayce!</p>
       </div>
     </div>
@@ -157,8 +186,9 @@
     <div id="end-screen" class="overlay-screen hidden">
       <div class="title-card victory-card">
         <div class="trophy-icon" id="victory-emoji">🏆</div>
-        <h1 class="victory-title" id="victory-title">MEGA MUNCH CHAMPION!</h1>
+        <h1 class="victory-title" id="victory-title">MAP CLEARED!</h1>
         <p class="victory-subtitle" id="victory-subtitle">Jayce gobbled up the entire Snack Store!</p>
+        <div id="unlock-banner" class="unlock-banner hidden">🔓 NEW MAP UNLOCKED!</div>
 
         <div class="stats-summary">
           <div class="stat-pill">
@@ -174,21 +204,22 @@
             <span class="stat-lbl">Final Size</span>
           </div>
           <div class="stat-pill">
-            <span class="stat-num" id="stat-treats">0</span>
-            <span class="stat-lbl">Favorite Treats</span>
+            <span class="stat-num" id="stat-dinos">0</span>
+            <span class="stat-lbl">Rival Dinos Eaten</span>
           </div>
         </div>
 
         <div id="eaten-breakdown" class="eaten-breakdown"></div>
 
         <div class="victory-actions">
+          <button id="btn-next-map" class="play-btn next-map-btn hidden">🗺️ NEXT MAP ➔</button>
           <button id="btn-play-again" class="play-btn">🍪 PLAY AGAIN!</button>
-          <button id="btn-change-mode" class="secondary-btn">👕 Change Outfit / Mode</button>
+          <button id="btn-change-mode" class="secondary-btn">🗺️ Map Select / Menu</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>
